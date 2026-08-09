@@ -1,0 +1,56 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+Thumbs.db
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# local env files
+.env
+.env*.local
+
+# database
+/db/*.db
+/db/*.db-journal
+/prisma/migrations/dev.db*
+
+# uploads (générés par l'admin — images de bouteilles téléversées)
+/public/uploads/wines/*
+
+# logs
+*.log
+dev.log
+server.log
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# IDE
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# sandbox / screenshots
+verify-*.png
+/tool-results/
+/download/

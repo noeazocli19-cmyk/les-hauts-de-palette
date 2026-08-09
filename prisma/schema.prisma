@@ -1,0 +1,125 @@
+// Prisma schema — Les Hauts de Palette
+// Database: PostgreSQL (Neon) — https://neon.tech
+// Set DATABASE_URL in .env to your Neon connection string.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────────────────────────────────────────────
+// VINS — catalogue géré depuis l'espace admin
+// ───────────────────────────────────────────────────────────────
+model Wine {
+  id          String   @id @default(cuid())
+  /// Identifiant URL-friendly unique (ex. "chateau-das-graves-rouge")
+  slug        String   @unique
+  name        String
+  /// Mention de château / gamme
+  chateau     String
+  /// Couleur du vin : Rouge | Blanc | Rosé | Moelleux | Crémant
+  category    String
+  /// Appellation d'origine (ex. "AOC Graves")
+  aoc         String
+  /// Prix public officiel en euros
+  price       Float
+  description String
+  /// Chemin de l'image (ex. "/ldp/wines/...png" ou "/uploads/wines/...jpg")
+  image       String
+  /// Assemblage cépages en texte libre (ex. "80% Merlot, 20% Cabernet Sauvignon")
+  blend       String?
+  /// Assemblage structuré (pour le compositeur de cépages)
+  blendParts  Json?
+  /// Millésime courant
+  millesime   String?
+  /// Degré alcoolique
+  alcool      String?
+  /// Température de service
+  temperature String?
+  /// Potentiel de garde
+  garde       String?
+  /// Notes de dégustation
+  degOeil     String?
+  degNez      String?
+  degBouche   String?
+  /// Accords mets-vins
+  accords     String[]
+  /// Mis en avant sur la page d'accueil
+  featured    Boolean  @default(false)
+  /// Vins importés du catalogue initial (non supprimables par erreur)
+  isSeed      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  favorites   Favorite[]
+
+  @@index([category])
+  @@index([aoc])
+}
+
+// ───────────────────────────────────────────────────────────────
+// MESSAGES — formulaire de contact public
+// ───────────────────────────────────────────────────────────────
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  project   String?
+  message   String
+  /// Lu / traité par l'admin
+  read      Boolean  @default(false)
+  /// Archivé (masqué de la boîte principale)
+  archived  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([read])
+  @@index([createdAt])
+}
+
+// ───────────────────────────────────────────────────────────────
+// FAVORIS / CELLIER — vins aimés par les visiteurs (anonymes)
+// ───────────────────────────────────────────────────────────────
+model Favorite {
+  id        String   @id @default(cuid())
+  /// Identifiant de session anonyme (localStorage côté visiteur)
+  session   String
+  wineId    String
+  wine      Wine     @relation(fields: [wineId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([wineId, session])
+  @@index([session])
+  @@index([wineId])
+}
+
+// ───────────────────────────────────────────────────────────────
+// VISITES — analytics (pages vues)
+// ───────────────────────────────────────────────────────────────
+model Visit {
+  id        String   @id @default(cuid())
+  /// Page visitée (ex. "accueil", "vins", "blog", "chateaux"...)
+  page      String
+  /// Session anonyme (pour dédoublonner les visiteurs uniques)
+  session   String?
+  userAgent String?
+  referer   String?
+  createdAt DateTime @default(now())
+
+  @@index([page])
+  @@index([createdAt])
+  @@index([session])
+}
+
+// ───────────────────────────────────────────────────────────────
+// NEWSLETTER — inscriptions email
+// ───────────────────────────────────────────────────────────────
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
